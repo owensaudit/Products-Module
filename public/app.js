@@ -138,14 +138,30 @@ function quietAttrs() {
   return `autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other"`;
 }
 
+function personCardTextLink() {
+  const card = document.querySelector("#person-detail") || contactCard();
+  return card?.querySelector("form[data-form='contact'] a[data-contact=text]") || null;
+}
+
 function openCardText() {
+  const link = personCardTextLink();
+  const current = link?.getAttribute("href") || "";
+  if (current.startsWith("sms:")) {
+    link.click();
+    return;
+  }
   const target = cardTextTarget();
   const href = textMessageHref(target.phone, target.name);
   if (!href.startsWith("sms:")) {
     showError(new Error("Add a phone number on the card before texting"));
     return;
   }
-  window.location.href = href;
+  const anchor = document.createElement("a");
+  anchor.href = href;
+  anchor.hidden = true;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
 }
 
 function saveOutreachAdd(row) {
