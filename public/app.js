@@ -4708,10 +4708,12 @@ function outreachMarks(person) {
   const attempts = (state.outreachAttempts || []).filter((attempt) => attempt.personId === person.id);
   const texts = attempts.filter((attempt) => attempt.channel === "text").length;
   const calls = attempts.filter((attempt) => attempt.channel === "phone").length;
+  const emails = attempts.filter((attempt) => attempt.channel === "email").length;
   const drives = attempts.filter((attempt) => attempt.channel === "driveby").length;
   return [
     texts ? touchMark("text", texts, `${texts} ${texts === 1 ? "text" : "texts"}`, textIcon()) : "",
     calls ? touchMark("phone", calls, `${calls} ${calls === 1 ? "call" : "calls"}`, phoneIcon()) : "",
+    emails ? touchMark("email", emails, `${emails} ${emails === 1 ? "email" : "emails"}`, emailIcon()) : "",
     drives ? touchMark("drive", drives, drives === 1 ? "Drove by" : `${drives} drive-bys`, drivebyIcon()) : "",
   ].join("");
 }
@@ -4727,6 +4729,10 @@ function textIcon() {
 
 function phoneIcon() {
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 5.2h2l1 2.8-1.5 1a11 11 0 0 0 5.3 5.3l1-1.5 2.8 1v2a1.8 1.8 0 0 1-2 1.8A13.2 13.2 0 0 1 6.4 7.2a1.8 1.8 0 0 1 1.8-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+}
+
+function emailIcon() {
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.2" y="6.2" width="15.6" height="11.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 7.4 12 12.6 19 7.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
 }
 
 function visitCheck(person) {
