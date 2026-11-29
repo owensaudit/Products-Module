@@ -1392,6 +1392,7 @@ app.addEventListener("input", (event) => {
     contactTimer = setTimeout(saveDirectoryContact, 400);
     return;
   }
+  if (commentField(event.target)) return;
   if (event.target.closest?.("form[data-form='contact'], form[data-form='facts'], .special-notes, .person-name")) {
     const contact = event.target.closest("form[data-form='contact']");
     if (contact) syncContactLinks(contact);
@@ -1424,6 +1425,7 @@ app.addEventListener("focusout", (event) => {
     saveDirectoryContact();
     return;
   }
+  if (commentField(event.target)) return;
   if (!event.target.closest?.("form[data-form='contact'], form[data-form='facts'], .special-notes, .person-name")) return;
   clearTimeout(contactTimer);
   saveContactFields();
@@ -1835,6 +1837,42 @@ function contactCard() {
   return document.querySelector(".layout .card:last-child");
 }
 
+function commentField(node) {
+  return node instanceof Element
+    ? node.closest("form[data-form='comment'], form[data-form='reply'], form[data-form='edit-comment']")
+    : null;
+}
+
+function readCommentDraft() {
+  const field = document.activeElement;
+  const form = commentField(field);
+  if (!(field instanceof HTMLTextAreaElement) || !form) return null;
+  return {
+    kind: form.dataset.form || "",
+    targetId: form.querySelector("[name=targetId]")?.value || "",
+    parentId: form.querySelector("[name=parentId]")?.value || "",
+    id: form.querySelector("[name=id]")?.value || "",
+    value: field.value,
+    start: field.selectionStart,
+    end: field.selectionEnd,
+  };
+}
+
+function restoreCommentDraft(draft) {
+  if (!draft) return;
+  const form = [...document.querySelectorAll(`form[data-form="${draft.kind}"]`)].find((item) => {
+    const targetId = item.querySelector("[name=targetId]")?.value || "";
+    const parentId = item.querySelector("[name=parentId]")?.value || "";
+    const id = item.querySelector("[name=id]")?.value || "";
+    return targetId === draft.targetId && parentId === draft.parentId && id === draft.id;
+  });
+  const field = form?.querySelector("textarea");
+  if (!(field instanceof HTMLTextAreaElement)) return;
+  field.value = draft.value;
+  field.focus({ preventScroll: true });
+  if (typeof draft.start === "number" && typeof draft.end === "number") field.setSelectionRange(draft.start, draft.end);
+}
+
 function readContactDraft() {
   const card = contactCard();
   const field = document.activeElement;
@@ -2028,6 +2066,7 @@ function render() {
   if (blankPlanFor && blankPlanFor !== selectedPersonId) blankPlanFor = "";
   if (inbox && !inboxMessages().length) inbox = "";
   const contactDraft = readContactDraft();
+  const commentDraft = readCommentDraft();
   renderPageChrome();
   renderPresidency();
   renderCalendar();
@@ -2062,7 +2101,11 @@ function render() {
   pendingListScroll = null;
   pendingWindowScroll = null;
   app.innerHTML = `${tabs()}${summary()}${view === "people" ? peopleView() : view === "month" ? monthView() : importView()}`;
-  restoreContactDraft(contactDraft);
+  try {
+    restoreContactDraft(contactDraft);
+  } finally {
+    restoreCommentDraft(commentDraft);
+  }
   const list = document.querySelector("#person-list");
   if (list) {
     list.scrollTop = listScroll;
