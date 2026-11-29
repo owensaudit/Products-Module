@@ -164,6 +164,11 @@ test("an appointment is a date and time that marks the brother scheduled", () =>
   assert.equal(driveBy.people[0].appointmentPlace, "Drive by");
   assert.equal(driveBy.people[0].rosterStatusKey, "driveby");
   assert.deepEqual(driveBy.calendarMarks["2026-11-05"], { kinds: ["driveby"], people: ["per_1"] });
+  state = setPersonStatus(state, "per_1", "Visited", { visitedOn: "2026-11-29" });
+  const visited = presentState(state, "2026-11");
+  assert.equal(visited.people[0].sheetColumns.Status, "Visited");
+  assert.equal(visited.people[0].rosterStatusKey, "visited");
+  assert.equal(visited.calendarMarks["2026-11-05"], undefined);
 });
 
 test("a reach out needs a date and marks that calendar day", () => {

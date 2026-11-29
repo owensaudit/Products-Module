@@ -4698,9 +4698,13 @@ function hasBeenVisited(person) {
   return person.outreachStatus === "completed";
 }
 
+function needsVisitCheck(person) {
+  return state.rosterMode && (person.rosterStatusKey === "scheduled" || person.rosterStatusKey === "driveby");
+}
+
 function visitedMark(person) {
   if (hasBeenVisited(person)) return `<span class="visited-check" aria-label="Visited">✓</span>`;
-  if (state.rosterMode && person.rosterStatusKey === "scheduled") return visitCheck(person);
+  if (needsVisitCheck(person)) return visitCheck(person);
   return "";
 }
 
@@ -4736,7 +4740,8 @@ function emailIcon() {
 }
 
 function visitCheck(person) {
-  return `<button type="button" class="mark-visited" data-action="mark-visited" data-person-id="${esc(person.id)}" aria-label="Confirm visit">✓</button>`;
+  const label = person?.rosterStatusKey === "driveby" ? "Mark this drive by visited" : "Confirm visit";
+  return `<button type="button" class="mark-visited" data-action="mark-visited" data-person-id="${esc(person.id)}" aria-label="${label}">✓</button>`;
 }
 
 function temporaryVisitsForPerson(person) {
@@ -5145,7 +5150,7 @@ function rosterDetail(person) {
     ${factsForm(person)}
     ${specialNotes(person)}`;
   const consistentSegment = ministry ? standingMinistryBlock(ministry) : companionLine(person);
-  const presidencySegment = `<p class="status-row">${statusSelect(person)}${archiveControl(person)}${missionPill(person)}${person.rosterStatusKey === "scheduled" ? visitCheck(person) : ""}</p>
+  const presidencySegment = `<p class="status-row">${statusSelect(person)}${archiveControl(person)}${missionPill(person)}${needsVisitCheck(person) ? visitCheck(person) : ""}</p>
     ${ministeringVisitNote(person)}
     ${planLine(person)}
     ${temporaryDutyBlock(person)}
