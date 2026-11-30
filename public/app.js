@@ -1702,6 +1702,17 @@ presidencyHost?.addEventListener("focusout", (event) => {
 });
 
 presidencyHost?.addEventListener("click", (event) => {
+  const contact = event.target.closest(".pres-person");
+  if (contact && !event.target.closest("button, a, input[name^='phone-'], input[name^='email-']")) {
+    const key = contact.dataset.contact || "";
+    const editingName = Boolean(event.target.closest("input.pres-name")) && openYouthContact === key;
+    if (!editingName) {
+      openYouthContact = openYouthContact === key ? "" : key;
+      for (const row of presidencyHost.querySelectorAll(".pres-person")) {
+        row.classList.toggle("is-open", row.dataset.contact === openYouthContact);
+      }
+    }
+  }
   const toggle = event.target.closest("[data-action='toggle-youth-section']");
   if (toggle) {
     const id = toggle.dataset.section || "";
@@ -2297,6 +2308,7 @@ const YOUTH_LISTS = [
 ];
 
 const openYouthSections = new Set();
+let openYouthContact = "";
 
 function renderYouthRosters() {
   const leadership = state?.youthLeadership || { priests: [], teachers: [] };
@@ -2316,24 +2328,51 @@ function quorumMembers(quorum, leaders) {
   return youthMembers(quorum).filter((person) => !used.has(nameKey(person).trim().toLowerCase()));
 }
 
+function youthContactRow(key, nameCell, position, phoneName, phoneValue, phoneLabel, emailName, emailValue, emailLabel) {
+  const open = openYouthContact === key ? " is-open" : "";
+  return `<div class="pres-person${open}" data-contact="${esc(key)}">
+    ${nameCell}
+    <p class="${position.className}">${esc(position.text)}</p>
+    <input name="${esc(phoneName)}" type="tel" inputmode="tel" autocomplete="off" value="${esc(formatPhone(phoneValue || ""))}" aria-label="${esc(phoneLabel)}" placeholder="Phone">
+    <input name="${esc(emailName)}" type="email" inputmode="email" autocomplete="off" value="${esc(emailValue || "")}" aria-label="${esc(emailLabel)}" placeholder="Email">
+  </div>`;
+}
+
 function youthSectionBoard(quorum, label, rows, members) {
   const visits = youthVisits();
   const leaderRows = rows.map(({ row, index }) => {
     const president = index === 0 ? " is-president" : "";
-    return `<span class="pres-name-line"><input class="pres-name${president}" name="name-${quorum}-${index}" value="${esc(row.name || "")}" autocomplete="off" aria-label="${esc(label)} ${esc(row.role)} name">${assignedCountButton(row.name, visits, quorum)}${memberCommentButton(row.name, "youth")}</span>
-      <input name="phone-${quorum}-${index}" type="tel" inputmode="tel" autocomplete="off" value="${esc(formatPhone(row.phone || ""))}" aria-label="${esc(row.role)} phone" placeholder="Phone">
-      <input name="email-${quorum}-${index}" type="email" inputmode="email" autocomplete="off" value="${esc(row.email || "")}" aria-label="${esc(row.role)} email" placeholder="Email">
-      <p class="position${president}">${esc(row.role)}</p>`;
+    const nameCell = `<span class="pres-name-line"><input class="pres-name${president}" name="name-${quorum}-${index}" value="${esc(row.name || "")}" autocomplete="off" aria-label="${esc(label)} ${esc(row.role)} name">${assignedCountButton(row.name, visits, quorum)}${memberCommentButton(row.name, "youth")}</span>`;
+    return youthContactRow(
+      `${quorum}:${index}`,
+      nameCell,
+      { className: `position${president}`, text: row.role },
+      `phone-${quorum}-${index}`,
+      row.phone,
+      `${row.role} phone`,
+      `email-${quorum}-${index}`,
+      row.email,
+      `${row.role} email`,
+    );
   }).join("");
   const memberLabel = members.length ? `<span class="pres-section">Members</span>` : "";
-  const memberRows = members.map((person) => `<span class="pres-name-line"><input class="pres-name" name="name-member-${esc(person.id)}" value="${esc(nameKey(person))}" autocomplete="off" aria-label="${esc(nameKey(person))} name">${assignedCountButton(nameKey(person), visits, quorum)}${memberCommentButton(nameKey(person), "youth")}</span>
-      <input name="phone-member-${esc(person.id)}" type="tel" inputmode="tel" autocomplete="off" value="${esc(formatPhone(person.phone || ""))}" aria-label="${esc(nameKey(person))} phone" placeholder="Phone">
-      <input name="email-member-${esc(person.id)}" type="email" inputmode="email" autocomplete="off" value="${esc(person.email || "")}" aria-label="${esc(nameKey(person))} email" placeholder="Email">
-      <p class="position">${esc(person.priesthood || "")}</p>`).join("");
+  const memberRows = members.map((person) => {
+    const name = nameKey(person);
+    const nameCell = `<span class="pres-name-line"><input class="pres-name" name="name-member-${esc(person.id)}" value="${esc(name)}" autocomplete="off" aria-label="${esc(name)} name">${assignedCountButton(name, visits, quorum)}${memberCommentButton(name, "youth")}</span>`;
+    return youthContactRow(
+      `member:${person.id}`,
+      nameCell,
+      { className: "position", text: person.priesthood || "" },
+      `phone-member-${person.id}`,
+      person.phone,
+      `${name} phone`,
+      `email-member-${person.id}`,
+      person.email,
+      `${name} email`,
+    );
+  }).join("");
   return `<form class="presidency-board quorum-${quorum}" data-quorum="${quorum}">
     <span class="pres-head">Name</span>
-    <span class="pres-head">Phone</span>
-    <span class="pres-head">Email</span>
     <span class="pres-head">Position</span>
     ${leaderRows}
     ${memberLabel}

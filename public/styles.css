@@ -559,7 +559,18 @@ body[data-page="youth"] .presidency-board {
   padding-right: 0;
   width: 100%;
   max-width: 100%;
-  grid-template-columns: minmax(8.25rem, 1.4fr) minmax(2.4rem, 0.7fr) minmax(2.4rem, 0.7fr) max-content;
+  grid-template-columns: minmax(0, 1fr) max-content;
+}
+
+body[data-page="youth"] .pres-person { display: contents; }
+
+body[data-page="youth"] .pres-person.is-open {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
 }
 
 body[data-page="youth"] .pres-name-line {
@@ -585,8 +596,15 @@ body[data-page="youth"] .presidency-board input.pres-name {
   caret-color: var(--ink);
 }
 
-body[data-page="youth"] .presidency-board input[name^="phone-"],
-body[data-page="youth"] .presidency-board input[name^="email-"] {
+body[data-page="youth"] .pres-person input[name^="phone-"],
+body[data-page="youth"] .pres-person input[name^="email-"] {
+  display: none;
+}
+
+body[data-page="youth"] .pres-person.is-open input[name^="phone-"],
+body[data-page="youth"] .pres-person.is-open input[name^="email-"] {
+  display: block;
+  grid-column: 1 / -1;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -594,6 +612,13 @@ body[data-page="youth"] .presidency-board input[name^="email-"] {
   text-overflow: ellipsis;
   white-space: nowrap;
   field-sizing: fixed;
+  color: var(--ink);
+  caret-color: var(--ink);
+}
+
+body[data-page="youth"] .pres-person.is-open input[name^="phone-"]::placeholder,
+body[data-page="youth"] .pres-person.is-open input[name^="email-"]::placeholder {
+  color: #8aa0a8;
 }
 
 body[data-page="youth"] .presidency-board .position {
