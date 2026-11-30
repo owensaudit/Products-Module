@@ -22,7 +22,7 @@ const STATUS_LABELS = {
 };
 
 const PRIESTHOOD_OFFICES = ["Unordained", "Deacon", "Teacher", "Priest", "Elder", "High Priest"];
-const ROSTER_STATUS_ORDER = ["reach_out", "no_response", "reschedule", "scheduled", "driveby", "none"];
+const ROSTER_STATUS_ORDER = ["scheduled", "driveby", "reschedule", "reach_out", "no_response", "none"];
 const ARCHIVE_STATUS_ORDER = ["moved", "mission", "do_not_contact", "not_interested", "no_contact_info", "declined", "visited"];
 
 const WHO = { JO: "Josh Owens" };
@@ -2689,20 +2689,22 @@ function rosterSummary() {
   if (archiveOpen) counts.mission = cohort.filter((person) => person.onMission || person.rosterStatusKey === "mission").length;
   const archivedCount = source.filter((person) => personIsArchived(person)).length;
   const activeCount = source.length - archivedCount;
-  const keys = archiveOpen ? ARCHIVE_STATUS_ORDER : ROSTER_STATUS_ORDER.filter((key) => counts[key]);
   const offices = [...new Set(cohort.map((person) => person.priesthood).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const archiveButton = `<button type="button" class="archive-toggle" data-action="archive" aria-pressed="${!notifyList && !viewAll && archiveOpen}">Archive ${archivedCount}</button>`;
   const visitButton = archiveOpen && !viewAll
     ? `<button type="button" data-action="show-people">To Visit ${activeCount}</button>`
     : filterButton("all", activeCount, "To Visit");
-  const statusButtons = keys.map((key) => filterButton(key, counts[key] || 0, STATUS_LABELS[key] || key)).join("");
+  const statusButton = (key) => filterButton(key, counts[key] || 0, STATUS_LABELS[key] || key);
+  const beforeVisit = ["scheduled", "driveby", "reschedule"].map(statusButton).join("");
+  const afterVisit = ["reach_out", "no_response", "none"].map(statusButton).join("");
+  const archiveButtons = ARCHIVE_STATUS_ORDER.map(statusButton).join("");
   const allButton = `<button type="button" data-action="view-all" aria-pressed="${viewAll}">All ${source.length}</button>`;
   const notifyButton = `<button type="button" data-action="show-notify" aria-pressed="${notifyList}">Notify ${pendingReminders().length}</button>`;
+  const bubbles = archiveOpen
+    ? `${notifyButton}${archiveButtons}${visitButton}${allButton}${archiveButton}`
+    : `${notifyButton}${beforeVisit}${visitButton}${afterVisit}${allButton}${archiveButton}`;
   return `<div class="summary" aria-label="${page === "youth" ? "Youth filters" : "Brother filters"}">
-    ${allButton}
-    ${visitButton}
-    ${notifyButton}
-    ${archiveOpen ? `${archiveButton}${statusButtons}` : `${statusButtons}${archiveButton}`}
+    ${bubbles}
     <label class="inline-filter">Priesthood
       <select data-action="office" aria-label="Filter by priesthood">
         <option value="all" ${officeFilter === "all" ? "selected" : ""}>All offices</option>
