@@ -1251,22 +1251,73 @@ textarea[name="address"] {
   outline-offset: 1px;
 }
 
-.summary button[data-list="to-visit"] { box-shadow: 0 0 0 3px #e23b3b; }
-.summary button[data-list="assignments"] { box-shadow: 0 0 0 3px #f7a1c4; }
-.summary button[data-list="priests-quorum"] { box-shadow: 0 0 0 3px #ffe56a; }
-.summary button[data-list="teachers-quorum"] { box-shadow: 0 0 0 3px #3caf62; }
-.summary button[data-list="none"] {
-  background: var(--status-none);
+.summary.youth-pills { gap: 10px; }
+
+.summary.youth-pills button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px 7px 14px;
+  border: 1.5px solid var(--line);
+  background: white;
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.1;
+  box-shadow: none;
+}
+
+.summary.youth-pills .pill-count {
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary.youth-pills button[aria-pressed="true"] {
+  outline: none;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+
+.summary.youth-pills button[aria-pressed="true"] .pill-count { color: rgba(255, 255, 255, 0.8); }
+
+.summary.youth-pills button[data-list="priests-quorum"],
+.summary.youth-pills button[data-list="none"] {
+  background: #fff4b8;
+  border-color: #e3c84a;
   color: #3d3200;
-  border-color: #e6c200;
-  box-shadow: 0 0 0 3px #ffe56a;
 }
-.summary button[data-list="leaders"] {
-  border: 3px solid transparent;
-  background:
-    linear-gradient(white, white) padding-box,
-    linear-gradient(90deg, #ffe56a 50%, #3caf62 50%) border-box;
+
+.summary.youth-pills button[data-list="teachers-quorum"] {
+  background: #e5f6ea;
+  border-color: #8dcea4;
+  color: #145c34;
 }
+
+.summary.youth-pills button[data-list="leaders"] {
+  background: linear-gradient(90deg, #fff4b8, #e5f6ea);
+  border-color: #c5d4c0;
+  color: var(--ink);
+}
+
+.summary.youth-pills button[data-list="assignments"] {
+  background: #fde8f1;
+  border-color: #f0b4cc;
+  color: #7a3354;
+}
+
+.summary.youth-pills button[data-list="to-visit"] {
+  background: #fdecec;
+  border-color: #f0b0b0;
+  color: #8d1d1d;
+}
+
+.summary.youth-pills button[data-list="priests-quorum"] .pill-count,
+.summary.youth-pills button[data-list="none"] .pill-count { color: #6d5a10; }
+.summary.youth-pills button[data-list="teachers-quorum"] .pill-count { color: #2d7a4a; }
+.summary.youth-pills button[data-list="leaders"] .pill-count { color: #4d5c50; }
+.summary.youth-pills button[data-list="assignments"] .pill-count { color: #a35a78; }
+.summary.youth-pills button[data-list="to-visit"] .pill-count { color: #b55252; }
 
 .pill {
   display: inline-flex;

@@ -4653,7 +4653,7 @@ function youthRosterSummary() {
   const allCount = names.size;
   const listButtons = YOUTH_LISTS.map(([id, label, quorum]) => {
     const pressed = listsOpen && youthList === id;
-    return `<button type="button" data-action="youth-list" data-list="${id}" aria-pressed="${pressed}">${esc(label)} ${youthListSize(id, quorum)}</button>`;
+    return `<button type="button" data-action="youth-list" data-list="${id}" aria-pressed="${pressed}">${esc(label)} <span class="pill-count">${youthListSize(id, quorum)}</span></button>`;
   }).join("");
   const allPressed = listsOpen && youthList === "all";
   const nonePressed = listsOpen && youthList === "none";
@@ -4663,15 +4663,16 @@ function youthRosterSummary() {
   const visitPressed = youthList === "visits" && !archiveOpen && !viewAll && !assigneeFilter && !dayFilter && statusFilter === "all";
   const scheduledPressed = showingScheduled() && !archiveOpen;
   const archiveCount = youthList === "scheduled" ? scheduledArchiveCount() : archivedCount;
-  return `<div class="summary" aria-label="Youth lists">
-    <button type="button" data-action="view-all" aria-pressed="${allPressed}">All ${allCount}</button>
+  const youthPill = (label, count, attrs) => `<button type="button" ${attrs}>${esc(label)} <span class="pill-count">${count}</span></button>`;
+  return `<div class="summary youth-pills" aria-label="Youth lists">
+    ${youthPill("All", allCount, `data-action="view-all" aria-pressed="${allPressed}"`)}
     ${listButtons}
-    <button type="button" data-action="youth-list" data-list="companions" aria-pressed="${companionPressed}">Companion ${companionGroups().length}</button>
-    <button type="button" data-action="youth-list" data-list="none" aria-pressed="${nonePressed}">None ${noneCount}</button>
-    <button type="button" data-action="youth-list" data-list="scheduled" aria-pressed="${scheduledPressed}">Scheduled ${scheduledCount()}</button>
-    <button type="button" data-action="youth-list" data-list="assignments" aria-pressed="${assignmentPressed}">Assignments ${activeCount}</button>
-    <button type="button" data-action="show-people" data-list="to-visit" aria-pressed="${visitPressed}">To Visit ${activeCount}</button>
-    <button type="button" class="archive-toggle" data-action="archive" aria-pressed="${archiveOpen}">Archive ${archiveCount}</button>
+    ${youthPill("Companion", companionGroups().length, `data-action="youth-list" data-list="companions" aria-pressed="${companionPressed}"`)}
+    ${youthPill("None", noneCount, `data-action="youth-list" data-list="none" aria-pressed="${nonePressed}"`)}
+    ${youthPill("Scheduled", scheduledCount(), `data-action="youth-list" data-list="scheduled" aria-pressed="${scheduledPressed}"`)}
+    ${youthPill("Assignments", activeCount, `data-action="youth-list" data-list="assignments" aria-pressed="${assignmentPressed}"`)}
+    ${youthPill("To Visit", activeCount, `data-action="show-people" data-list="to-visit" aria-pressed="${visitPressed}"`)}
+    ${youthPill("Archive", archiveCount, `class="archive-toggle" data-action="archive" aria-pressed="${archiveOpen}"`)}
   </div>`;
 }
 
