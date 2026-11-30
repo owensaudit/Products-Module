@@ -2690,18 +2690,18 @@ function rosterSummary() {
   const archivedCount = source.filter((person) => personIsArchived(person)).length;
   const activeCount = source.length - archivedCount;
   const offices = [...new Set(cohort.map((person) => person.priesthood).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const archiveButton = `<button type="button" class="archive-toggle" data-action="archive" aria-pressed="${!notifyList && !viewAll && archiveOpen}">Archive ${archivedCount}</button>`;
+  const archiveButton = `<button type="button" class="archive-toggle" data-action="archive" aria-pressed="${!notifyList && !viewAll && archiveOpen}">Archive <span class="pill-count">${archivedCount}</span></button>`;
   const visitButton = filterButton("all", activeCount, "To Visit");
   const statusButton = (key) => filterButton(key, counts[key] || 0, STATUS_LABELS[key] || key);
   const beforeVisit = ["scheduled", "driveby", "reschedule"].map(statusButton).join("");
   const afterVisit = ["reach_out", "none"].map(statusButton).join("");
   const archiveButtons = ARCHIVE_STATUS_ORDER.map(statusButton).join("");
-  const allButton = `<button type="button" data-action="view-all" aria-pressed="${viewAll}">All ${source.length}</button>`;
-  const notifyButton = `<button type="button" data-action="show-notify" aria-pressed="${notifyList}">Notify ${pendingReminders().length}</button>`;
+  const allButton = `<button type="button" data-action="view-all" aria-pressed="${viewAll}">All <span class="pill-count">${source.length}</span></button>`;
+  const notifyButton = `<button type="button" data-action="show-notify" aria-pressed="${notifyList}">Notify <span class="pill-count">${pendingReminders().length}</span></button>`;
   const bubbles = archiveOpen
     ? `${notifyButton}${archiveButtons}${allButton}${archiveButton}`
     : `${notifyButton}${beforeVisit}${visitButton}${afterVisit}${allButton}${archiveButton}`;
-  return `<div class="summary" aria-label="${page === "youth" ? "Youth filters" : "Brother filters"}">
+  return `<div class="summary visit-pills" aria-label="Brother filters">
     ${bubbles}
     <label class="inline-filter">Priesthood
       <select data-action="office" aria-label="Filter by priesthood">
@@ -2714,7 +2714,7 @@ function rosterSummary() {
 
 function filterButton(status, count, label = STATUS_LABELS[status]) {
   const pressed = !notifyList && !viewAll && !dayFilter && statusFilter === status && (status === "all" ? !archiveOpen : true);
-  return `<button type="button" data-action="filter" data-status="${status}" aria-pressed="${pressed}">${esc(label)} ${count}</button>`;
+  return `<button type="button" data-action="filter" data-status="${status}" aria-pressed="${pressed}">${esc(label)} <span class="pill-count">${count}</span></button>`;
 }
 
 function countStatuses() {
