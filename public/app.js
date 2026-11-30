@@ -22,8 +22,8 @@ const STATUS_LABELS = {
 };
 
 const PRIESTHOOD_OFFICES = ["Unordained", "Deacon", "Teacher", "Priest", "Elder", "High Priest"];
-const ROSTER_STATUS_ORDER = ["scheduled", "driveby", "reschedule", "reach_out", "no_response", "none"];
-const ARCHIVE_STATUS_ORDER = ["moved", "mission", "do_not_contact", "not_interested", "no_contact_info", "declined", "visited"];
+const ROSTER_STATUS_ORDER = ["scheduled", "driveby", "reschedule", "reach_out", "none"];
+const ARCHIVE_STATUS_ORDER = ["moved", "mission", "do_not_contact", "not_interested", "no_contact_info", "no_response", "declined", "visited"];
 
 const WHO = { JO: "Josh Owens" };
 
@@ -2642,6 +2642,7 @@ function applyStatus(personId, status, options = {}) {
       "Do Not Contact": "do_not_contact",
       "Not Interested": "not_interested",
       "No Contact Info": "no_contact_info",
+      "No Response": "no_response",
       Declined: "declined",
       Visited: "visited",
     }[status];
@@ -2656,7 +2657,6 @@ function applyStatus(personId, status, options = {}) {
     } else {
       const activeKey = {
         "Reach Out": "reach_out",
-        "No Response": "no_response",
         "Re-Schedule": "reschedule",
         Scheduled: "scheduled",
         "Drive by": "driveby",
@@ -2696,7 +2696,7 @@ function rosterSummary() {
     : filterButton("all", activeCount, "To Visit");
   const statusButton = (key) => filterButton(key, counts[key] || 0, STATUS_LABELS[key] || key);
   const beforeVisit = ["scheduled", "driveby", "reschedule"].map(statusButton).join("");
-  const afterVisit = ["reach_out", "no_response", "none"].map(statusButton).join("");
+  const afterVisit = ["reach_out", "none"].map(statusButton).join("");
   const archiveButtons = ARCHIVE_STATUS_ORDER.map(statusButton).join("");
   const allButton = `<button type="button" data-action="view-all" aria-pressed="${viewAll}">All ${source.length}</button>`;
   const notifyButton = `<button type="button" data-action="show-notify" aria-pressed="${notifyList}">Notify ${pendingReminders().length}</button>`;
@@ -4731,7 +4731,6 @@ function youthHelpCards(rows) {
 const ACTIVE_CHOICES = [
   ["", "No status"],
   ["Reach Out", "Reach Out"],
-  ["No Response", "No Response"],
   ["Re-Schedule", "Re-Schedule"],
   ["Scheduled", "Scheduled"],
   ["Drive by", "Drive by"],
@@ -4743,6 +4742,7 @@ const ARCHIVE_CHOICES = [
   ["Do Not Contact", "Do Not Contact"],
   ["Not Interested", "Not Interested"],
   ["No Contact Info", "No Contact Info"],
+  ["No Response", "No Response"],
   ["Declined", "Declined"],
   ["Visited", "Visited"],
 ];
