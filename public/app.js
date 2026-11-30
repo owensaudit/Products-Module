@@ -1708,6 +1708,11 @@ presidencyHost?.addEventListener("click", (event) => {
     render();
     return;
   }
+  const comments = event.target.closest("[data-action='show-comments']");
+  if (comments) {
+    showMemberComments(comments.dataset.name || "");
+    return;
+  }
   const button = event.target.closest("[data-action='show-assigned']");
   if (!button) return;
   const name = button.dataset.name || "";
@@ -1770,10 +1775,6 @@ document.querySelector("#freeze-toggle")?.addEventListener("click", () => {
     render();
     setFreezeOpen(true);
   }).catch(showError);
-});
-
-document.querySelector("#message-inbox")?.addEventListener("click", () => {
-  toggleInbox("elders");
 });
 
 document.querySelector("#youth-message-inbox")?.addEventListener("click", () => {
@@ -2232,7 +2233,7 @@ function renderPresidency() {
     <span class="pres-head">Phone</span>
     <span class="pres-head">Email</span>
     <span class="pres-head">Position</span>
-    ${members.map((member, index) => `<span class="pres-name-line"><input id="pres-name-${index}" class="pres-name${index === 0 ? " is-president" : ""}" name="name-${index}" value="${esc(member.name)}" required autocomplete="off" aria-label="${esc(member.role)} name">${assignedCountButton(member.name, eldersPeople())}</span>
+    ${members.map((member, index) => `<span class="pres-name-line"><input id="pres-name-${index}" class="pres-name${index === 0 ? " is-president" : ""}" name="name-${index}" value="${esc(member.name)}" required autocomplete="off" aria-label="${esc(member.role)} name">${assignedCountButton(member.name, eldersPeople())}${memberCommentButton(member.name)}</span>
       <input name="phone-${index}" type="tel" inputmode="tel" autocomplete="off" value="${esc(formatPhone(member.phone || ""))}" aria-label="${esc(member.role)} phone" placeholder="Phone">
       <input name="email-${index}" type="email" inputmode="email" autocomplete="off" value="${esc(member.email || "")}" aria-label="${esc(member.role)} email" placeholder="Email">
       <p class="position${index === 0 ? " is-president" : ""}">${esc(member.role)}</p>`).join("")}
@@ -2428,8 +2429,36 @@ function commentsView() {
 }
 
 function renderMessageInbox() {
-  paintInboxButton(document.querySelector("#message-inbox"), "elders");
   paintInboxButton(document.querySelector("#youth-message-inbox"), "youth");
+}
+
+function commentsForMember(name) {
+  if (!name) return [];
+  return (state?.openMessages || []).filter((message) => (message.mentions || []).includes(name));
+}
+
+function showMemberComments(name) {
+  if (!commentsForMember(name).length) return;
+  if (inbox === "elders" && commentFor === name) {
+    inbox = "";
+    commentFor = "";
+  } else {
+    inbox = "elders";
+    commentFor = name;
+  }
+  render();
+}
+
+function commentCountIcon() {
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+}
+
+function memberCommentButton(name) {
+  const count = commentsForMember(name).length;
+  if (!count) return "";
+  const pressed = inbox === "elders" && commentFor === name;
+  const label = `${count} ${count === 1 ? "comment" : "comments"} for ${name}`;
+  return `<button type="button" class="comment-count" data-action="show-comments" data-name="${esc(name)}" aria-pressed="${pressed}" aria-label="${esc(label)}">${commentCountIcon()}${count}</button>`;
 }
 
 function paintInboxButton(button, which) {

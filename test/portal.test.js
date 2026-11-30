@@ -354,6 +354,20 @@ test("a mention needs a response or a resolve, and a comment can be corrected", 
   assert.deepEqual(threaded.comments.map((comment) => comment.body), ["Keep me"]);
 });
 
+test("one comment naming two presidency members counts for each of them", () => {
+  let state = emptyState();
+  state = {
+    ...state,
+    people: [{ id: "per_1", displayName: "Ada Example", phone: "", email: "", household: "", notes: "", sheetColumns: {}, createdAt: "2026-09-29T12:00:00.000Z", updatedAt: "2026-09-29T12:00:00.000Z" }],
+  };
+  state = addComment(state, { targetType: "person", targetId: "per_1", body: "@Tyler Sanders @Brad Conger Requesting a blessing" }, deps());
+  const view = presentState(state, "2026-09");
+  assert.equal(view.openMessages.length, 1);
+  assert.equal(view.openMessages[0].mentions.includes("Tyler Sanders"), true);
+  assert.equal(view.openMessages[0].mentions.includes("Brad Conger"), true);
+  assert.equal(view.openMessages[0].mentions.includes("Mark Lillenberg"), false);
+});
+
 test("csv import keeps extra columns and does not invent blank rows", () => {
   const csv = [
     "Name,Phone,Email,Calling,Notes",

@@ -1014,6 +1014,31 @@ button.assign-count[aria-pressed="true"] {
   outline-offset: 1px;
 }
 
+button.comment-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 1.35rem;
+  padding: 0 6px 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rose);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+button.comment-count svg {
+  width: 12px;
+  height: 12px;
+}
+
+button.comment-count[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
 .assign-row {
   display: flex;
   flex-wrap: wrap;
