@@ -482,6 +482,7 @@ button.tiny[data-action="group-text"] {
   padding: 14px 32px 0;
   color: var(--ink);
   font-weight: 700;
+  text-align: center;
 }
 
 .quorum-titles {
@@ -2139,7 +2140,10 @@ button.tiny.notify {
 
 @media (max-width: 1040px) {
   .site-header { display: block; }
-  .month-cal { margin: 16px 0; transform: none; }
+  .quorum-titles { text-align: center; }
+  .title-row { justify-content: center; }
+  button.title-link { text-align: center; }
+  .month-cal { margin: 16px auto; transform: none; }
 }
 
 @media (max-width: 800px) {
