@@ -2866,8 +2866,8 @@ function notifyCard(row) {
       <a class="tiny" data-reminder="email" target="_blank" rel="noopener" href="${esc(gmailHref(email, script))}">Email</a>
       <a class="tiny" data-reminder="call" href="${phone ? esc(`tel:${phone}`) : "#"}">Call</a>
       <a class="tiny" data-reminder="text" href="${textHref ? esc(textHref) : "#"}">Text</a>
-      <button type="button" class="mark-visited" data-action="confirm-notified" data-kind="${esc(row.kind)}" data-id="${esc(row.id)}" aria-label="Record that he was notified">✓</button>
     </span>
+    <button type="button" class="mark-visited" data-action="confirm-notified" data-kind="${esc(row.kind)}" data-id="${esc(row.id)}" aria-label="Record that he was notified">✓</button>
   </article>`;
 }
 
