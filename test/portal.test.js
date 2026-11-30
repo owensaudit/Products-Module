@@ -354,6 +354,23 @@ test("a mention needs a response or a resolve, and a comment can be corrected", 
   assert.deepEqual(threaded.comments.map((comment) => comment.body), ["Keep me"]);
 });
 
+test("a youth comment counts for the priest or teacher it names", () => {
+  let state = setYouthLeadership(emptyState(), {
+    priests: [{ name: "Andy Example" }],
+    teachers: [{ name: "Sam Example" }],
+  });
+  state = {
+    ...state,
+    people: [{ id: "per_1", displayName: "Example Family", phone: "", email: "", household: "", notes: "", list: "youth", sheetColumns: { Brother: "Example Family" }, createdAt: "2026-09-29T12:00:00.000Z", updatedAt: "2026-09-29T12:00:00.000Z" }],
+  };
+  state = addComment(state, { targetType: "person", targetId: "per_1", body: "@Andy Example please visit", quorum: "youth" }, deps());
+  const view = presentState(state, "2026-09");
+  assert.equal(view.youthOpenMessages.length, 1);
+  assert.equal(view.youthOpenMessages[0].mentions.includes("Andy Example"), true);
+  assert.equal(view.youthOpenMessages[0].mentions.includes("Sam Example"), false);
+  assert.equal(view.openMessages.length, 0);
+});
+
 test("one comment naming two presidency members counts for each of them", () => {
   let state = emptyState();
   state = {

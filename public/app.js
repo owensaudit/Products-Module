@@ -547,7 +547,7 @@ app.addEventListener("input", (event) => {
     return;
   }
   const query = match[1].toLowerCase();
-  const people = (state?.presidency || []).filter((member) => member.name.toLowerCase().includes(query));
+  const people = mentionChoices().filter((member) => member.name.toLowerCase().includes(query));
   menu.hidden = people.length === 0;
   menu.innerHTML = people.map((member) => `<button type="button" data-action="mention" data-name="${esc(member.name)}">${esc(member.name)} <span class="muted">${esc(member.role)}</span></button>`).join("");
 });
@@ -1331,11 +1331,13 @@ app.addEventListener("submit", (event) => {
       render();
     }).catch(showError);
   } else if (kind === "comment") {
-    post("/api/comments", {
+    const comment = {
       targetType: data.get("targetType"),
       targetId: data.get("targetId"),
       body: form.querySelector("textarea")?.value || "",
-    }).then(() => {
+    };
+    if (page === "youth") comment.quorum = "youth";
+    post("/api/comments", comment).then(() => {
       detailForm = detailForm === "comment" ? null : detailForm;
       render();
     }).catch(showError);
@@ -1710,7 +1712,7 @@ presidencyHost?.addEventListener("click", (event) => {
   }
   const comments = event.target.closest("[data-action='show-comments']");
   if (comments) {
-    showMemberComments(comments.dataset.name || "");
+    showMemberComments(comments.dataset.name || "", comments.dataset.which || "elders");
     return;
   }
   const button = event.target.closest("[data-action='show-assigned']");
@@ -1777,10 +1779,6 @@ document.querySelector("#freeze-toggle")?.addEventListener("click", () => {
   }).catch(showError);
 });
 
-document.querySelector("#youth-message-inbox")?.addEventListener("click", () => {
-  toggleInbox("youth");
-});
-
 function inboxMessages(which = inbox) {
   if (which === "youth") return state?.youthOpenMessages || [];
   return state?.openMessages || [];
@@ -1809,14 +1807,6 @@ function openPage(next) {
     directoryFocus = null;
     directoryAdding = false;
   }
-  render();
-}
-
-function toggleInbox(which) {
-  const messages = inboxMessages(which);
-  if (!messages.length) return;
-  inbox = inbox === which ? "" : which;
-  commentFor = "";
   render();
 }
 
@@ -2071,7 +2061,6 @@ function render() {
   renderPageChrome();
   renderPresidency();
   renderCalendar();
-  renderMessageInbox();
   if (!state) {
     app.innerHTML = `<p class="empty">Loading the portal…</p>`;
     return;
@@ -2331,13 +2320,13 @@ function youthSectionBoard(quorum, label, rows, members) {
   const visits = youthVisits();
   const leaderRows = rows.map(({ row, index }) => {
     const president = index === 0 ? " is-president" : "";
-    return `<span class="pres-name-line"><input class="pres-name${president}" name="name-${quorum}-${index}" value="${esc(row.name || "")}" autocomplete="off" aria-label="${esc(label)} ${esc(row.role)} name">${assignedCountButton(row.name, visits, quorum)}</span>
+    return `<span class="pres-name-line"><input class="pres-name${president}" name="name-${quorum}-${index}" value="${esc(row.name || "")}" autocomplete="off" aria-label="${esc(label)} ${esc(row.role)} name">${assignedCountButton(row.name, visits, quorum)}${memberCommentButton(row.name, "youth")}</span>
       <input name="phone-${quorum}-${index}" type="tel" inputmode="tel" autocomplete="off" value="${esc(formatPhone(row.phone || ""))}" aria-label="${esc(row.role)} phone" placeholder="Phone">
       <input name="email-${quorum}-${index}" type="email" inputmode="email" autocomplete="off" value="${esc(row.email || "")}" aria-label="${esc(row.role)} email" placeholder="Email">
       <p class="position${president}">${esc(row.role)}</p>`;
   }).join("");
   const memberLabel = members.length ? `<span class="pres-section">Members</span>` : "";
-  const memberRows = members.map((person) => `<span class="pres-name-line"><input class="pres-name" name="name-member-${esc(person.id)}" value="${esc(nameKey(person))}" autocomplete="off" aria-label="${esc(nameKey(person))} name">${assignedCountButton(nameKey(person), visits, quorum)}</span>
+  const memberRows = members.map((person) => `<span class="pres-name-line"><input class="pres-name" name="name-member-${esc(person.id)}" value="${esc(nameKey(person))}" autocomplete="off" aria-label="${esc(nameKey(person))} name">${assignedCountButton(nameKey(person), visits, quorum)}${memberCommentButton(nameKey(person), "youth")}</span>
       <input name="phone-member-${esc(person.id)}" type="tel" inputmode="tel" autocomplete="off" value="${esc(formatPhone(person.phone || ""))}" aria-label="${esc(nameKey(person))} phone" placeholder="Phone">
       <input name="email-member-${esc(person.id)}" type="email" inputmode="email" autocomplete="off" value="${esc(person.email || "")}" aria-label="${esc(nameKey(person))} email" placeholder="Email">
       <p class="position">${esc(person.priesthood || "")}</p>`).join("");
@@ -2428,22 +2417,34 @@ function commentsView() {
   </section>`;
 }
 
-function renderMessageInbox() {
-  paintInboxButton(document.querySelector("#youth-message-inbox"), "youth");
+function mentionChoices() {
+  if (page !== "youth") return (state?.presidency || []).filter((member) => member.name);
+  const people = [];
+  const add = (name, role) => {
+    const text = String(name || "").trim();
+    if (!text || people.some((item) => item.name.toLowerCase() === text.toLowerCase())) return;
+    people.push({ name: text, role: role || "" });
+  };
+  for (const quorum of ["priests", "teachers"]) {
+    for (const row of state?.youthLeadership?.[quorum] || []) add(row.name, row.role);
+    for (const person of youthMembers(quorum)) add(nameKey(person), person.priesthood || "");
+  }
+  return people;
 }
 
-function commentsForMember(name) {
+function commentsForMember(name, which = "elders") {
   if (!name) return [];
-  return (state?.openMessages || []).filter((message) => (message.mentions || []).includes(name));
+  const messages = which === "youth" ? state?.youthOpenMessages : state?.openMessages;
+  return (messages || []).filter((message) => (message.mentions || []).includes(name));
 }
 
-function showMemberComments(name) {
-  if (!commentsForMember(name).length) return;
-  if (inbox === "elders" && commentFor === name) {
+function showMemberComments(name, which = "elders") {
+  if (!commentsForMember(name, which).length) return;
+  if (inbox === which && commentFor === name) {
     inbox = "";
     commentFor = "";
   } else {
-    inbox = "elders";
+    inbox = which;
     commentFor = name;
   }
   render();
@@ -2453,23 +2454,12 @@ function commentCountIcon() {
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
 }
 
-function memberCommentButton(name) {
-  const count = commentsForMember(name).length;
+function memberCommentButton(name, which = "elders") {
+  const count = commentsForMember(name, which).length;
   if (!count) return "";
-  const pressed = inbox === "elders" && commentFor === name;
+  const pressed = inbox === which && commentFor === name;
   const label = `${count} ${count === 1 ? "comment" : "comments"} for ${name}`;
-  return `<button type="button" class="comment-count" data-action="show-comments" data-name="${esc(name)}" aria-pressed="${pressed}" aria-label="${esc(label)}">${commentCountIcon()}${count}</button>`;
-}
-
-function paintInboxButton(button, which) {
-  if (!button) return;
-  button.setAttribute("aria-pressed", inbox === which ? "true" : "false");
-  const count = inboxMessages(which).length;
-  const bubble = button.querySelector(".message-bubble");
-  if (bubble) {
-    bubble.hidden = count === 0;
-    bubble.textContent = String(count);
-  }
+  return `<button type="button" class="comment-count" data-action="show-comments" data-which="${esc(which)}" data-name="${esc(name)}" aria-pressed="${pressed}" aria-label="${esc(label)}">${commentCountIcon()}${count}</button>`;
 }
 
 function rosterNeeded() {
@@ -5749,7 +5739,9 @@ function answerTools(commentId) {
 }
 
 function mentionHtml(body) {
-  const names = (state.presidency || []).map((member) => member.name).sort((a, b) => b.length - a.length);
+  const names = [...(state.presidency || []).map((member) => member.name), ...mentionChoices().map((member) => member.name)]
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
   let html = esc(body);
   for (const name of names) {
     html = html.replaceAll(`@${esc(name)}`, `<span class="mention">@${esc(name)}</span>`);
