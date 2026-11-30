@@ -116,6 +116,30 @@ function directoryPhoneForName(name) {
   return "";
 }
 
+function directoryEmailForName(name) {
+  const needle = String(name || "").trim();
+  if (!needle) return "";
+  for (const entry of directoryEntries()) {
+    if (!directoryNameMatches(entry.name, needle) && !directoryNameMatches(entry.household, needle)) continue;
+    const email = String(entry.record?.email || "").trim();
+    if (email) return email;
+  }
+  return "";
+}
+
+function youthKnownContact(name) {
+  const person = (state?.people || []).find((item) => directoryNameMatches(nameKey(item), name) || directoryNameMatches(item.displayName || "", name));
+  return {
+    phone: String(person?.phone || "").trim() || directoryPhoneForName(name),
+    email: String(person?.email || "").trim() || directoryEmailForName(name),
+  };
+}
+
+function editedContact(input, saved, phone = false) {
+  if (!input || input.dataset.edited !== "1") return saved || "";
+  return phone ? readPhoneField(input, saved) : String(input.value || "").trim();
+}
+
 function cardTextTarget(form) {
   const directoryForm = form?.dataset?.form === "directory-contact" || form?.dataset?.form === "directory-add" || form?.dataset?.form === "directory-temporary-schedule";
   if (directoryForm || page === "directory") {
@@ -1597,9 +1621,10 @@ function saveYouthMember(id) {
   if (!person || !presidencyHost) return;
   const typedName = String(presidencyHost.querySelector(`[name="name-member-${id}"]`)?.value ?? "").trim();
   const phoneInput = presidencyHost.querySelector(`[name="phone-member-${id}"]`);
-  const phone = formatPhone(phoneInput?.value ?? "");
-  if (phoneInput && phoneInput.value !== phone) phoneInput.value = phone;
-  const email = String(presidencyHost.querySelector(`[name="email-member-${id}"]`)?.value ?? "").trim();
+  const emailInput = presidencyHost.querySelector(`[name="email-member-${id}"]`);
+  const phone = editedContact(phoneInput, person.phone, true);
+  if (phoneInput?.dataset.edited === "1" && phoneInput.value !== phone) phoneInput.value = phone;
+  const email = editedContact(emailInput, person.email);
   const payload = {};
   if (typedName && typedName !== nameKey(person)) payload.name = typedName;
   if (phone !== (person.phone || "")) payload.phone = phone;
@@ -1619,8 +1644,8 @@ function youthLeadershipFromForm() {
     const rows = state?.youthLeadership?.[quorum] || [];
     return rows.map((row, index) => ({
       name: String(presidencyHost?.querySelector(`[name="name-${quorum}-${index}"]`)?.value ?? row.name ?? "").trim(),
-      phone: readPhoneField(presidencyHost?.querySelector(`[name="phone-${quorum}-${index}"]`), row.phone),
-      email: String(presidencyHost?.querySelector(`[name="email-${quorum}-${index}"]`)?.value ?? row.email ?? "").trim(),
+      phone: editedContact(presidencyHost?.querySelector(`[name="phone-${quorum}-${index}"]`), row.phone, true),
+      email: editedContact(presidencyHost?.querySelector(`[name="email-${quorum}-${index}"]`), row.email),
     }));
   };
   return { priests: readQuorum("priests"), teachers: readQuorum("teachers") };
@@ -1680,6 +1705,7 @@ function savePresidencyNames() {
 presidencyHost?.addEventListener("input", (event) => {
   const name = event.target?.name || "";
   if (!(event.target instanceof HTMLInputElement) || !/^(name|phone|email)-/.test(name)) return;
+  if (/^(phone|email)-/.test(name)) event.target.dataset.edited = "1";
   clearTimeout(presidencySaveTimer);
   const memberId = memberField(name);
   if (state?.frozen === true && (memberId || youthFieldName(name))) return;
@@ -1705,12 +1731,9 @@ presidencyHost?.addEventListener("click", (event) => {
   const contact = event.target.closest(".pres-person");
   if (contact && !event.target.closest("button, a, input[name^='phone-'], input[name^='email-']")) {
     const key = contact.dataset.contact || "";
-    const editingName = Boolean(event.target.closest("input.pres-name")) && openYouthContact === key;
-    if (!editingName) {
-      openYouthContact = openYouthContact === key ? "" : key;
-      for (const row of presidencyHost.querySelectorAll(".pres-person")) {
-        row.classList.toggle("is-open", row.dataset.contact === openYouthContact);
-      }
+    openYouthContact = openYouthContact === key ? "" : key;
+    for (const row of presidencyHost.querySelectorAll(".pres-person")) {
+      row.classList.toggle("is-open", row.dataset.contact === openYouthContact);
     }
   }
   const toggle = event.target.closest("[data-action='toggle-youth-section']");
@@ -2342,32 +2365,34 @@ function youthSectionBoard(quorum, label, rows, members) {
   const visits = youthVisits();
   const leaderRows = rows.map(({ row, index }) => {
     const president = index === 0 ? " is-president" : "";
+    const known = youthKnownContact(row.name);
     const nameCell = `<span class="pres-name-line"><input class="pres-name${president}" name="name-${quorum}-${index}" value="${esc(row.name || "")}" autocomplete="off" aria-label="${esc(label)} ${esc(row.role)} name">${assignedCountButton(row.name, visits, quorum)}${memberCommentButton(row.name, "youth")}</span>`;
     return youthContactRow(
       `${quorum}:${index}`,
       nameCell,
       { className: `position${president}`, text: row.role },
       `phone-${quorum}-${index}`,
-      row.phone,
+      row.phone || known.phone,
       `${row.role} phone`,
       `email-${quorum}-${index}`,
-      row.email,
+      row.email || known.email,
       `${row.role} email`,
     );
   }).join("");
   const memberLabel = members.length ? `<span class="pres-section">Members</span>` : "";
   const memberRows = members.map((person) => {
     const name = nameKey(person);
+    const known = youthKnownContact(name);
     const nameCell = `<span class="pres-name-line"><input class="pres-name" name="name-member-${esc(person.id)}" value="${esc(name)}" autocomplete="off" aria-label="${esc(name)} name">${assignedCountButton(name, visits, quorum)}${memberCommentButton(name, "youth")}</span>`;
     return youthContactRow(
       `member:${person.id}`,
       nameCell,
       { className: "position", text: person.priesthood || "" },
       `phone-member-${person.id}`,
-      person.phone,
+      person.phone || known.phone,
       `${name} phone`,
       `email-member-${person.id}`,
-      person.email,
+      person.email || known.email,
       `${name} email`,
     );
   }).join("");
