@@ -476,10 +476,11 @@ button.tiny[data-action="group-text"] {
 
 .comment-text { white-space: pre-wrap; }
 
-.lede { margin: 8px 0 0; max-width: 46ch; color: var(--muted); }
-
-[data-page-header="youth"] .lede {
-  display: none;
+.lede {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 14px 32px 0;
+  color: var(--muted);
 }
 
 .quorum-titles {
@@ -2142,7 +2143,7 @@ button.tiny.notify {
 
 @media (max-width: 800px) {
   .directory-list:has(.person[aria-current="true"]) .person:not([aria-current="true"]) { display: none; }
-  .church-bar-inner, .site-header, #app { padding-left: 16px; padding-right: 16px; }
+  .church-bar-inner, .site-header, #app, .lede { padding-left: 16px; padding-right: 16px; }
   .quorum-nav { margin-right: 28px; }
   .site-header, .layout { display: block; }
   h1, button.title-link { font-size: 32px; }
