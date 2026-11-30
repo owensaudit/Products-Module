@@ -2244,6 +2244,18 @@ button.tiny.notify {
     padding: 8px 6px;
     font-size: 14px;
   }
+  .summary.visit-pills:not(:has(> button:nth-child(10))) > button:nth-child(-n+3) {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 2px;
+    min-height: 52px;
+    padding: 8px 4px;
+  }
+  .summary.visit-pills:not(:has(> button:nth-child(10))) > button:nth-child(n+4):nth-child(-n+6) {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    padding: 8px 4px;
+  }
   .directory-list:has(.person[aria-current="true"]) .person:not([aria-current="true"]) { display: none; }
   .church-bar-inner, .site-header, #app, .lede { padding-left: 16px; padding-right: 16px; }
   .site-header, .layout { display: block; }
