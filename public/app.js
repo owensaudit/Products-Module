@@ -2691,9 +2691,7 @@ function rosterSummary() {
   const activeCount = source.length - archivedCount;
   const offices = [...new Set(cohort.map((person) => person.priesthood).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const archiveButton = `<button type="button" class="archive-toggle" data-action="archive" aria-pressed="${!notifyList && !viewAll && archiveOpen}">Archive ${archivedCount}</button>`;
-  const visitButton = archiveOpen && !viewAll
-    ? `<button type="button" data-action="show-people">To Visit ${activeCount}</button>`
-    : filterButton("all", activeCount, "To Visit");
+  const visitButton = filterButton("all", activeCount, "To Visit");
   const statusButton = (key) => filterButton(key, counts[key] || 0, STATUS_LABELS[key] || key);
   const beforeVisit = ["scheduled", "driveby", "reschedule"].map(statusButton).join("");
   const afterVisit = ["reach_out", "none"].map(statusButton).join("");
@@ -2701,7 +2699,7 @@ function rosterSummary() {
   const allButton = `<button type="button" data-action="view-all" aria-pressed="${viewAll}">All ${source.length}</button>`;
   const notifyButton = `<button type="button" data-action="show-notify" aria-pressed="${notifyList}">Notify ${pendingReminders().length}</button>`;
   const bubbles = archiveOpen
-    ? `${notifyButton}${archiveButtons}${visitButton}${allButton}${archiveButton}`
+    ? `${notifyButton}${archiveButtons}${allButton}${archiveButton}`
     : `${notifyButton}${beforeVisit}${visitButton}${afterVisit}${allButton}${archiveButton}`;
   return `<div class="summary" aria-label="${page === "youth" ? "Youth filters" : "Brother filters"}">
     ${bubbles}
