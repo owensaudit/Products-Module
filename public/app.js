@@ -230,7 +230,7 @@ const revealInput = document.querySelector("#reveal-private");
 
 let state = null;
 let view = "people";
-let statusFilter = "all";
+let statusFilter = "scheduled";
 let archiveOpen = false;
 let archiveChoicesFor = "";
 let officeFilter = "all";
@@ -1828,7 +1828,7 @@ function openPage(next) {
   inbox = "";
   commentFor = "";
   search = "";
-  statusFilter = "all";
+  statusFilter = next === "elders" ? "scheduled" : "all";
   archiveOpen = false;
   viewAll = false;
   notifyList = false;
