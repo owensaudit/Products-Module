@@ -131,19 +131,18 @@ body.is-frozen #app form:not([data-form="comment"]):not([data-form="edit-comment
 .quorum-nav,
 .bar-tools {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 .quorum-nav {
   grid-area: visits;
-  justify-content: flex-end;
   justify-self: end;
 }
 
 .bar-tools {
   grid-area: account;
-  justify-content: center;
   justify-self: center;
 }
 
@@ -156,6 +155,7 @@ body.is-frozen #app form:not([data-form="comment"]):not([data-form="edit-comment
   font-weight: 650;
   font-size: inherit;
   padding: 6px 12px;
+  white-space: nowrap;
 }
 
 .quorum-nav button[aria-pressed="true"],
@@ -2166,19 +2166,6 @@ button.tiny.notify {
 @media (max-width: 800px) {
   .directory-list:has(.person[aria-current="true"]) .person:not([aria-current="true"]) { display: none; }
   .church-bar-inner, .site-header, #app, .lede { padding-left: 16px; padding-right: 16px; }
-  .church-bar-inner {
-    position: relative;
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "account"
-      "visits";
-  }
-  .church-brand {
-    position: absolute;
-    left: 16px;
-    top: 8px;
-  }
-  .bar-tools { min-height: 64px; }
   .site-header, .layout { display: block; }
   h1, button.title-link { font-size: 32px; }
   .header-tools { justify-content: flex-start; margin-top: 16px; }
