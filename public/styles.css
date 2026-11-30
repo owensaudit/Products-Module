@@ -2227,6 +2227,23 @@ button.tiny.notify {
 }
 
 @media (max-width: 800px) {
+  .summary.youth-pills,
+  .summary.visit-pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .summary.visit-pills .inline-filter { grid-column: 1 / -1; }
+  .summary.youth-pills button,
+  .summary.visit-pills button {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+    flex-wrap: wrap;
+    padding: 8px 6px;
+    font-size: 14px;
+  }
   .directory-list:has(.person[aria-current="true"]) .person:not([aria-current="true"]) { display: none; }
   .church-bar-inner, .site-header, #app, .lede { padding-left: 16px; padding-right: 16px; }
   .site-header, .layout { display: block; }
