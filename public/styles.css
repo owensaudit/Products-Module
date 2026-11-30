@@ -1244,7 +1244,7 @@ textarea[name="address"] {
 .summary button[data-status="moved"],
 .summary button[data-status="no_contact_info"] { background: #ece7dc; color: var(--slate); border-color: #ddd4c4; }
 .summary button[data-status="mission"] { background: var(--blue-soft); color: var(--blue); border-color: #c5dcea; }
-.summary button.archive-toggle[aria-pressed="true"] { background: var(--ink); color: white; border-color: var(--ink); }
+.summary button.archive-toggle[aria-pressed="true"] { outline: 2px solid black; outline-offset: 1px; }
 
 .summary button[aria-pressed="true"] {
   outline: 2px solid var(--ink);
@@ -1282,14 +1282,9 @@ textarea[name="address"] {
 
 .summary.youth-pills button[aria-pressed="true"],
 .summary.visit-pills button[aria-pressed="true"] {
-  outline: none;
-  background: var(--ink);
-  border-color: var(--ink);
-  color: white;
+  outline: 2px solid black;
+  outline-offset: 1px;
 }
-
-.summary.youth-pills button[aria-pressed="true"] .pill-count,
-.summary.visit-pills button[aria-pressed="true"] .pill-count { color: rgba(255, 255, 255, 0.8); }
 
 .summary.visit-pills button[data-status="visited"] .pill-count,
 .summary.visit-pills button[data-status="declined"] .pill-count { color: rgba(255, 255, 255, 0.82); }
