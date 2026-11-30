@@ -1303,9 +1303,11 @@ textarea[name="address"] {
 }
 
 .summary.youth-pills button[data-list="leaders"] {
-  background: linear-gradient(90deg, #fff4b8, #e5f6ea);
-  border-color: #c5d4c0;
-  color: var(--ink);
+  border-color: transparent;
+  background:
+    linear-gradient(90deg, #ffe14a 0 50%, #5dcc88 50% 100%) padding-box,
+    linear-gradient(90deg, #d4ae2a 0 50%, #2b9a55 50% 100%) border-box;
+  color: #1b3320;
 }
 
 .summary.youth-pills button[data-list="assignments"] {
