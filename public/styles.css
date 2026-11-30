@@ -559,13 +559,12 @@ button.tiny[data-action="group-text"] {
 .youth-section { min-width: 0; }
 
 body[data-page="youth"] .site-header {
-  grid-template-columns: minmax(15rem, max-content) minmax(220px, 260px) minmax(22rem, 1fr);
+  grid-template-columns: minmax(15rem, max-content) 280px minmax(22rem, 1fr);
 }
 
 body[data-page="youth"] .month-cal {
   transform: none;
   justify-self: start;
-  width: min(100%, 260px);
 }
 
 body[data-page="youth"] #presidency {
