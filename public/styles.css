@@ -2217,7 +2217,7 @@ button.tiny.notify {
 
 @media (max-width: 1040px) {
   .site-header { display: block; }
-  .quorum-titles { text-align: center; }
+  .quorum-titles { text-align: center; margin-left: auto; margin-right: auto; }
   .title-row { justify-content: center; }
   button.title-link { text-align: center; }
   .month-cal { margin: 16px auto; transform: none; }
