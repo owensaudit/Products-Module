@@ -2233,23 +2233,20 @@ button.tiny.notify {
   .summary.visit-pills button {
     width: 100%;
     min-width: 0;
+    height: 33px;
     justify-content: center;
     text-align: center;
-    flex-wrap: wrap;
-    padding: 8px 6px;
-    font-size: 14px;
-  }
-  .summary.visit-pills:not(:has(> button:nth-child(10))) > button:nth-child(-n+3) {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: 2px;
-    min-height: 52px;
-    padding: 8px 4px;
-  }
-  .summary.visit-pills:not(:has(> button:nth-child(10))) > button:nth-child(n+4):nth-child(-n+6) {
+    flex-direction: row;
     flex-wrap: nowrap;
     white-space: nowrap;
-    padding: 8px 4px;
+    gap: 3px;
+    padding: 0 3px;
+    font-size: 12px;
+    line-height: 1;
+  }
+  .summary.youth-pills button[data-list="priests-quorum"],
+  .summary.youth-pills button[data-list="teachers-quorum"] {
+    font-size: 10.5px;
   }
   .directory-list:has(.person[aria-current="true"]) .person:not([aria-current="true"]) { display: none; }
   .church-bar-inner, .site-header, #app, .lede { padding-left: 16px; padding-right: 16px; }
