@@ -1,4 +1,4 @@
-import { appointmentSortKey } from "./appointment-order.js?v=1";
+import { compareAppointments } from "./appointment-order.js?v=2";
 import { reminderMessage } from "./reminder.js?v=1";
 
 const STATUS_LABELS = {
@@ -4929,7 +4929,7 @@ function filteredPeople() {
     .slice()
     .sort((a, b) => {
       if (state.rosterMode && orderingScheduledAppointments()) {
-        return appointmentSortKey(a.appointment).localeCompare(appointmentSortKey(b.appointment)) || nameKey(a).localeCompare(nameKey(b), "en", { sensitivity: "base" });
+        return compareAppointments(a.appointment, b.appointment) || nameKey(a).localeCompare(nameKey(b), "en", { sensitivity: "base" });
       }
       if (state.rosterMode) return nameKey(a).localeCompare(nameKey(b), "en", { sensitivity: "base" });
       return STATUS_ORDER.indexOf(a.outreachStatus) - STATUS_ORDER.indexOf(b.outreachStatus) || String(a.displayName).localeCompare(String(b.displayName));
