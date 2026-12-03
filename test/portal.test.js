@@ -44,6 +44,7 @@ import {
 } from "../lib/model.js";
 import { addDirectoryMember, addDirectoryVisit, addMinistryPerson, addTemporaryVisit, applyDirectory, applyMinisteringGroups, assignDirectoryHousehold, assignTemporaryHousehold, completeTemporaryVisit, directoryAddressKey, findDirectoryRecord, logConsistentVisit, mergeDirectoryByAddress, moveDirectoryPerson, parseDirectory, removeDirectoryMember, removeDirectoryVisit, removeMinistryPerson, removeTemporaryHousehold, scheduleConsistentVisit, scheduleDirectoryTemporaryVisit, scheduleTemporaryVisit, setDirectoryCompanion, setDirectoryMan, setTemporaryCompanion, setTemporaryFamily, setYouthDay, setYouthHome, syncDirectoryMen, updateDirectoryHousehold } from "../lib/directory.js";
 import { brotherSheetToState, calendarMarks, canonicalRosterStatus, isArchiveStatus, rosterStatusKey } from "../lib/roster.js";
+import { appointmentSortKey } from "../public/appointment-order.js";
 import { reminderMessage } from "../public/reminder.js";
 import { emailAllowed, parseAllowlist } from "../lib/allowlist.js";
 import { createStore } from "../lib/store.js";
@@ -169,6 +170,24 @@ test("an appointment is a date and time that marks the brother scheduled", () =>
   assert.equal(visited.people[0].sheetColumns.Status, "Visited");
   assert.equal(visited.people[0].rosterStatusKey, "visited");
   assert.equal(visited.calendarMarks["2026-11-05"], undefined);
+});
+
+test("scheduled cards order from the earliest appointment to the latest", () => {
+  const cards = [
+    { name: "Myhoob", appointment: "12/6 2:00 PM" },
+    { name: "Smith", appointment: "12/2 7:00 PM" },
+    { name: "Pain", appointment: "12/6 1:00 PM" },
+    { name: "Open", appointment: "" },
+    { name: "Meiners", appointment: "12/6 12:45 PM" },
+    { name: "Schafer", appointment: "12/6 1:00 PM" },
+  ];
+  cards.sort((a, b) => appointmentSortKey(a.appointment).localeCompare(appointmentSortKey(b.appointment)) || a.name.localeCompare(b.name));
+  assert.deepEqual(cards.map((card) => card.name), ["Smith", "Meiners", "Pain", "Schafer", "Myhoob", "Open"]);
+  assert.equal(appointmentSortKey("10/21 7:00 PM"), "2026-10-21T19:00");
+  assert.equal(appointmentSortKey("10/21 12:00 AM"), "2026-10-21T00:00");
+  assert.equal(appointmentSortKey("10/21 12:30 PM"), "2026-10-21T12:30");
+  assert.equal(appointmentSortKey("10/21/2027 7:00 PM"), "2027-10-21T19:00");
+  assert.ok(appointmentSortKey("").localeCompare(appointmentSortKey("12/6 2:00 PM")) > 0);
 });
 
 test("a reach out needs a date and marks that calendar day", () => {
