@@ -22,8 +22,8 @@ const STATUS_LABELS = {
 };
 
 const PRIESTHOOD_OFFICES = ["Unordained", "Deacon", "Teacher", "Priest", "Elder", "High Priest"];
-const ROSTER_STATUS_ORDER = ["reach_out", "no_response", "reschedule", "scheduled", "driveby", "none"];
-const ARCHIVE_STATUS_ORDER = ["moved", "mission", "do_not_contact", "not_interested", "no_contact_info", "declined", "visited"];
+const ROSTER_STATUS_ORDER = ["scheduled", "driveby", "reschedule", "reach_out", "none"];
+const ARCHIVE_STATUS_ORDER = ["moved", "mission", "do_not_contact", "not_interested", "no_contact_info", "no_response", "declined", "visited"];
 
 const WHO = { JO: "Josh Owens" };
 
@@ -230,7 +230,7 @@ const revealInput = document.querySelector("#reveal-private");
 
 let state = null;
 let view = "people";
-let statusFilter = "all";
+let statusFilter = "scheduled";
 let archiveOpen = false;
 let archiveChoicesFor = "";
 let officeFilter = "all";
@@ -1828,7 +1828,7 @@ function openPage(next) {
   inbox = "";
   commentFor = "";
   search = "";
-  statusFilter = "all";
+  statusFilter = next === "elders" ? "scheduled" : "all";
   archiveOpen = false;
   viewAll = false;
   notifyList = false;
@@ -2642,6 +2642,7 @@ function applyStatus(personId, status, options = {}) {
       "Do Not Contact": "do_not_contact",
       "Not Interested": "not_interested",
       "No Contact Info": "no_contact_info",
+      "No Response": "no_response",
       Declined: "declined",
       Visited: "visited",
     }[status];
@@ -2656,7 +2657,6 @@ function applyStatus(personId, status, options = {}) {
     } else {
       const activeKey = {
         "Reach Out": "reach_out",
-        "No Response": "no_response",
         "Re-Schedule": "reschedule",
         Scheduled: "scheduled",
         "Drive by": "driveby",
@@ -2689,20 +2689,20 @@ function rosterSummary() {
   if (archiveOpen) counts.mission = cohort.filter((person) => person.onMission || person.rosterStatusKey === "mission").length;
   const archivedCount = source.filter((person) => personIsArchived(person)).length;
   const activeCount = source.length - archivedCount;
-  const keys = archiveOpen ? ARCHIVE_STATUS_ORDER : ROSTER_STATUS_ORDER.filter((key) => counts[key]);
   const offices = [...new Set(cohort.map((person) => person.priesthood).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const archiveButton = `<button type="button" class="archive-toggle" data-action="archive" aria-pressed="${!notifyList && !viewAll && archiveOpen}">Archive ${archivedCount}</button>`;
-  const visitButton = archiveOpen && !viewAll
-    ? `<button type="button" data-action="show-people">To Visit ${activeCount}</button>`
-    : filterButton("all", activeCount, "To Visit");
-  const statusButtons = keys.map((key) => filterButton(key, counts[key] || 0, STATUS_LABELS[key] || key)).join("");
-  const allButton = `<button type="button" data-action="view-all" aria-pressed="${viewAll}">All ${source.length}</button>`;
-  const notifyButton = `<button type="button" data-action="show-notify" aria-pressed="${notifyList}">Notify ${pendingReminders().length}</button>`;
-  return `<div class="summary" aria-label="${page === "youth" ? "Youth filters" : "Brother filters"}">
-    ${allButton}
-    ${visitButton}
-    ${notifyButton}
-    ${archiveOpen ? `${archiveButton}${statusButtons}` : `${statusButtons}${archiveButton}`}
+  const archiveButton = `<button type="button" class="archive-toggle" data-action="archive" aria-pressed="${!notifyList && !viewAll && archiveOpen}">Archive <span class="pill-count">${archivedCount}</span></button>`;
+  const visitButton = filterButton("all", activeCount, "To Visit");
+  const statusButton = (key) => filterButton(key, counts[key] || 0, STATUS_LABELS[key] || key);
+  const beforeVisit = ["scheduled", "driveby", "reschedule"].map(statusButton).join("");
+  const afterVisit = ["reach_out", "none"].map(statusButton).join("");
+  const archiveButtons = ARCHIVE_STATUS_ORDER.map(statusButton).join("");
+  const allButton = `<button type="button" data-action="view-all" aria-pressed="${viewAll}">All <span class="pill-count">${source.length}</span></button>`;
+  const notifyButton = `<button type="button" data-action="show-notify" aria-pressed="${notifyList}">Notify <span class="pill-count">${pendingReminders().length}</span></button>`;
+  const bubbles = archiveOpen
+    ? `${notifyButton}${archiveButtons}${allButton}${archiveButton}`
+    : `${notifyButton}${beforeVisit}${visitButton}${afterVisit}${allButton}${archiveButton}`;
+  return `<div class="summary visit-pills" aria-label="Brother filters">
+    ${bubbles}
     <label class="inline-filter">Priesthood
       <select data-action="office" aria-label="Filter by priesthood">
         <option value="all" ${officeFilter === "all" ? "selected" : ""}>All offices</option>
@@ -2714,7 +2714,7 @@ function rosterSummary() {
 
 function filterButton(status, count, label = STATUS_LABELS[status]) {
   const pressed = !notifyList && !viewAll && !dayFilter && statusFilter === status && (status === "all" ? !archiveOpen : true);
-  return `<button type="button" data-action="filter" data-status="${status}" aria-pressed="${pressed}">${esc(label)} ${count}</button>`;
+  return `<button type="button" data-action="filter" data-status="${status}" aria-pressed="${pressed}">${esc(label)} <span class="pill-count">${count}</span></button>`;
 }
 
 function countStatuses() {
@@ -4653,7 +4653,7 @@ function youthRosterSummary() {
   const allCount = names.size;
   const listButtons = YOUTH_LISTS.map(([id, label, quorum]) => {
     const pressed = listsOpen && youthList === id;
-    return `<button type="button" data-action="youth-list" data-list="${id}" aria-pressed="${pressed}">${esc(label)} ${youthListSize(id, quorum)}</button>`;
+    return `<button type="button" data-action="youth-list" data-list="${id}" aria-pressed="${pressed}">${esc(label)} <span class="pill-count">${youthListSize(id, quorum)}</span></button>`;
   }).join("");
   const allPressed = listsOpen && youthList === "all";
   const nonePressed = listsOpen && youthList === "none";
@@ -4663,15 +4663,16 @@ function youthRosterSummary() {
   const visitPressed = youthList === "visits" && !archiveOpen && !viewAll && !assigneeFilter && !dayFilter && statusFilter === "all";
   const scheduledPressed = showingScheduled() && !archiveOpen;
   const archiveCount = youthList === "scheduled" ? scheduledArchiveCount() : archivedCount;
-  return `<div class="summary" aria-label="Youth lists">
-    <button type="button" data-action="view-all" aria-pressed="${allPressed}">All ${allCount}</button>
+  const youthPill = (label, count, attrs) => `<button type="button" ${attrs}>${esc(label)} <span class="pill-count">${count}</span></button>`;
+  return `<div class="summary youth-pills" aria-label="Youth lists">
+    ${youthPill("All", allCount, `data-action="view-all" aria-pressed="${allPressed}"`)}
     ${listButtons}
-    <button type="button" data-action="youth-list" data-list="companions" aria-pressed="${companionPressed}">Companion ${companionGroups().length}</button>
-    <button type="button" data-action="youth-list" data-list="none" aria-pressed="${nonePressed}">None ${noneCount}</button>
-    <button type="button" data-action="youth-list" data-list="scheduled" aria-pressed="${scheduledPressed}">Scheduled ${scheduledCount()}</button>
-    <button type="button" data-action="youth-list" data-list="assignments" aria-pressed="${assignmentPressed}">Assignments ${activeCount}</button>
-    <button type="button" data-action="show-people" data-list="to-visit" aria-pressed="${visitPressed}">To Visit ${activeCount}</button>
-    <button type="button" class="archive-toggle" data-action="archive" aria-pressed="${archiveOpen}">Archive ${archiveCount}</button>
+    ${youthPill("Companion", companionGroups().length, `data-action="youth-list" data-list="companions" aria-pressed="${companionPressed}"`)}
+    ${youthPill("None", noneCount, `data-action="youth-list" data-list="none" aria-pressed="${nonePressed}"`)}
+    ${youthPill("Scheduled", scheduledCount(), `data-action="youth-list" data-list="scheduled" aria-pressed="${scheduledPressed}"`)}
+    ${youthPill("Assignments", activeCount, `data-action="youth-list" data-list="assignments" aria-pressed="${assignmentPressed}"`)}
+    ${youthPill("To Visit", activeCount, `data-action="show-people" data-list="to-visit" aria-pressed="${visitPressed}"`)}
+    ${youthPill("Archive", archiveCount, `class="archive-toggle" data-action="archive" aria-pressed="${archiveOpen}"`)}
   </div>`;
 }
 
@@ -4729,7 +4730,6 @@ function youthHelpCards(rows) {
 const ACTIVE_CHOICES = [
   ["", "No status"],
   ["Reach Out", "Reach Out"],
-  ["No Response", "No Response"],
   ["Re-Schedule", "Re-Schedule"],
   ["Scheduled", "Scheduled"],
   ["Drive by", "Drive by"],
@@ -4741,6 +4741,7 @@ const ARCHIVE_CHOICES = [
   ["Do Not Contact", "Do Not Contact"],
   ["Not Interested", "Not Interested"],
   ["No Contact Info", "No Contact Info"],
+  ["No Response", "No Response"],
   ["Declined", "Declined"],
   ["Visited", "Visited"],
 ];

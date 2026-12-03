@@ -259,8 +259,8 @@ test("a phone number and email can be saved on a person", () => {
   assert.equal(state.people[0].sheetColumns.Companion, undefined);
 });
 
-test("moved, mission, do not contact, not interested, no contact info, declined, and visited are archive statuses", () => {
-  for (const label of ["Moved", "Mission", "Do Not Contact", "Not Interested", "No Contact Info", "Declined", "Visited"]) {
+test("moved, mission, do not contact, not interested, no contact info, no response, declined, and visited are archive statuses", () => {
+  for (const label of ["Moved", "Mission", "Do Not Contact", "Not Interested", "No Contact Info", "No Response", "Declined", "Visited"]) {
     assert.equal(isArchiveStatus(label), true);
     assert.equal(canonicalRosterStatus(label), label);
   }
