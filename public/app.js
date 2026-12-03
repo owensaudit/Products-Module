@@ -1313,7 +1313,7 @@ app.addEventListener("submit", (event) => {
     const time = String(data.get("time") || "");
     const place = String(data.get("place") || "");
     if (plan === "visited") {
-      const by = String(data.get("by") || "").trim();
+      const by = String(data.get("by") || "").trim() || assignedVisitorNames().join(", ");
       if (!by) {
         showError(new Error("Choose who visited"));
         return;
@@ -5383,6 +5383,10 @@ function saveAssignment(form) {
   }).catch(showError);
 }
 
+function assignedVisitorNames(person = selectedPerson()) {
+  return (person?.assigned || []).map((name) => String(name || "").trim()).filter(Boolean);
+}
+
 function syncPlanKind(form) {
   if (!form) return;
   const visited = form.querySelector("[name=kind]")?.value === "visited";
@@ -5391,7 +5395,7 @@ function syncPlanKind(form) {
   const places = form.querySelector(".place-choices");
   const button = form.querySelector("button[type=submit]");
   if (time) time.hidden = visited;
-  if (who) who.hidden = !visited;
+  if (who) who.hidden = !visited || assignedVisitorNames().length > 0;
   if (places) places.hidden = visited;
   if (button) button.textContent = visited ? "Done" : "Schedule";
 }
@@ -5399,6 +5403,7 @@ function syncPlanKind(form) {
 function planForm(person) {
   const current = blankPlanFor === person.id ? { date: "", time: "", kind: "", place: "" } : planParts(person);
   const visited = current.kind === "visited";
+  const askWho = visited && !assignedVisitorNames(person).length;
   const choice = (value, label) => `<option value="${value}" ${current.kind === value ? "selected" : ""}>${label}</option>`;
   const visitors = leaderNamesFor(person);
   return `<form class="appointment-row" data-form="plan">
@@ -5411,7 +5416,7 @@ function planForm(person) {
       ${choice("reschedule", "Re-Schedule")}
       ${choice("visited", "Visited")}
     </select>
-    <select name="by" aria-label="Who visited" ${visited ? "" : "hidden"}>
+    <select name="by" aria-label="Who visited" ${askWho ? "" : "hidden"}>
       <option value="">Who</option>
       ${visitors.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join("")}
     </select>
