@@ -1972,7 +1972,15 @@ button.tiny.notify {
 .person.driveby small { color: #5c3d78; }
 .person.visited, .person.reschedule_visited { background: var(--status-visited); color: white; }
 .person.visited small, .person.reschedule_visited small { color: white; }
-.person.completed, .person.scheduled { background: var(--status-scheduled); }
+.person.completed, .person.scheduled { background: var(--status-scheduled); color: white; }
+.person.completed small,
+.person.scheduled small,
+.person.completed .place-mark,
+.person.scheduled .place-mark,
+.person.completed .status-pill,
+.person.scheduled .status-pill { color: white; }
+.person.completed .status-pill,
+.person.scheduled .status-pill { border-color: rgba(255, 255, 255, 0.75); }
 .person.reschedule { background: var(--status-reschedule); }
 .person.declined { background: var(--status-declined); color: white; }
 .person.declined small { color: white; }
