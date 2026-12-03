@@ -1318,8 +1318,11 @@ app.addEventListener("submit", (event) => {
         showError(new Error("Choose who visited"));
         return;
       }
-      post(`/api/people/${selectedPersonId}/visited`, { date, by }).then(() => {
-        blankPlanFor = selectedPersonId;
+      const body = { date, by };
+      if (time) body.time = time;
+      if (place === "church" || place === "home" || place === "driveby") body.place = place;
+      post(`/api/people/${selectedPersonId}/visited`, body).then(() => {
+        blankPlanFor = "";
         render();
       }).catch(showError);
       return;
@@ -5314,7 +5317,7 @@ function planLine(person) {
 
 function planParts(person) {
   const key = person.rosterStatusKey;
-  if (visitAlreadyDone(person)) return { date: "", time: "", kind: "", place: "" };
+  if (visitAlreadyDone(person)) return visitedPlanParts(person);
   if (key === "reach_out" && person.reachOutDate) return { date: reachOutParts(person.reachOutDate), time: "", kind: "reach_out", place: "" };
   if (key === "driveby") {
     const parts = person.appointment ? appointmentParts(person.appointment) : { date: "", time: "" };
@@ -5387,6 +5390,18 @@ function assignedVisitorNames(person = selectedPerson()) {
   return (person?.assigned || []).map((name) => String(name || "").trim()).filter(Boolean);
 }
 
+function visitedPlanParts(person) {
+  const stored = String(person?.sheetColumns?.["Apt Date"] || "").trim();
+  const parts = stored ? appointmentParts(stored) : { date: "", time: "" };
+  const logged = reachOutParts(person?.lastVisited || person?.sheetColumns?.["Visited On"] || "");
+  return {
+    date: parts.date || logged,
+    time: parts.time || "",
+    kind: "visited",
+    place: person?.sheetColumns?.["Apt Place"] || person?.appointmentPlace || "",
+  };
+}
+
 function syncPlanKind(form) {
   if (!form) return;
   const visited = form.querySelector("[name=kind]")?.value === "visited";
@@ -5394,7 +5409,7 @@ function syncPlanKind(form) {
   const who = form.querySelector("[name=by]");
   const places = form.querySelector(".place-choices");
   const button = form.querySelector("button[type=submit]");
-  if (time) time.hidden = visited;
+  if (time) time.hidden = false;
   if (who) who.hidden = !visited || assignedVisitorNames().length > 0;
   if (places) places.hidden = visited;
   if (button) button.textContent = visited ? "Done" : "Schedule";
@@ -5408,7 +5423,7 @@ function planForm(person) {
   const visitors = leaderNamesFor(person);
   return `<form class="appointment-row" data-form="plan">
     <input name="date" type="date" aria-label="Date" required value="${esc(current.date)}">
-    <input name="time" type="time" aria-label="Time" value="${esc(current.time)}" ${visited ? "hidden" : ""}>
+    <input name="time" type="time" aria-label="Time" value="${esc(current.time)}">
     <select name="kind" aria-label="What this date is" required>
       <option value="" ${current.kind ? "" : "selected"}>What</option>
       ${choice("reach_out", "Reach out")}

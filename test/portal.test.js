@@ -2461,11 +2461,13 @@ test("a visited brother with assigned presidency members does not ask who visite
       "Apt Place": "Home",
     },
   }, ids);
-  state = recordMinisteringVisit(state, "per_1", { by: "", date: "2026-12-02" }, ids);
+  state = setAppointment(state, "per_1", { date: "2026-12-02", time: "19:00", kind: "scheduled", place: "home" });
+  state = recordMinisteringVisit(state, "per_1", { by: "", date: "2026-12-02", time: "19:00", place: "home" }, ids);
   assert.equal(state.people[0].sheetColumns.Status, "Visited");
   assert.equal(state.people[0].sheetColumns["Visited On"], "12/2/2026");
   assert.equal(state.people[0].sheetColumns["Visited By"], "Tyler Sanders, Brad Conger");
   assert.equal(state.people[0].sheetColumns.Assigned, "Tyler Sanders, Brad Conger");
+  assert.equal(state.people[0].sheetColumns["Apt Date"], "12/2 7:00 PM");
   assert.equal(state.people[0].sheetColumns["Apt Place"], "Home");
   assert.equal(state.people[0].phone || "", "");
   assert.equal(state.people[0].email || "", "");
