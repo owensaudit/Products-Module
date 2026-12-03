@@ -2449,6 +2449,28 @@ test("a ministering card can state who visited and the date", () => {
   assert.equal(state.people.find((person) => person.displayName === "Wang, Henry").sheetColumns.Companion, "Delahunty, Andy");
 });
 
+test("a visited brother with assigned presidency members does not ask who visited again", () => {
+  const ids = deps();
+  let state = emptyState();
+  state = addPerson(state, {
+    displayName: "Stephens, Kyle",
+    sheetColumns: {
+      Brother: "Stephens, Kyle",
+      Assigned: "Tyler Sanders, Brad Conger",
+      Status: "Scheduled",
+      "Apt Place": "Home",
+    },
+  }, ids);
+  state = recordMinisteringVisit(state, "per_1", { by: "", date: "2026-12-02" }, ids);
+  assert.equal(state.people[0].sheetColumns.Status, "Visited");
+  assert.equal(state.people[0].sheetColumns["Visited On"], "12/2/2026");
+  assert.equal(state.people[0].sheetColumns["Visited By"], "Tyler Sanders, Brad Conger");
+  assert.equal(state.people[0].sheetColumns.Assigned, "Tyler Sanders, Brad Conger");
+  assert.equal(state.people[0].sheetColumns["Apt Place"], "Home");
+  assert.equal(state.people[0].phone || "", "");
+  assert.equal(state.people[0].email || "", "");
+});
+
 test("a text outreach starts with Brother and the last name and leaves visits alone", () => {
   assert.equal(spokenLastName("Mike Convey"), "Convey");
   assert.equal(spokenLastName("Convey, Mike"), "Convey");
