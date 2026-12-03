@@ -1975,10 +1975,10 @@ button.tiny.notify {
 .person.completed, .person.scheduled { background: var(--status-scheduled); color: white; }
 .person.completed small,
 .person.scheduled small,
-.person.completed .place-mark,
-.person.scheduled .place-mark,
 .person.completed .status-pill,
 .person.scheduled .status-pill { color: white; }
+.person.completed .place-mark,
+.person.scheduled .place-mark { color: var(--church-deep); }
 .person.completed .status-pill,
 .person.scheduled .status-pill { border-color: rgba(255, 255, 255, 0.75); }
 .person.reschedule { background: var(--status-reschedule); }
