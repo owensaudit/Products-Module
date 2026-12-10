@@ -4801,11 +4801,13 @@ function outreachMarks(person) {
   const texts = attempts.filter((attempt) => attempt.channel === "text").length;
   const calls = attempts.filter((attempt) => attempt.channel === "phone").length;
   const emails = attempts.filter((attempt) => attempt.channel === "email").length;
+  const inPerson = attempts.filter((attempt) => attempt.channel === "in_person").length;
   const drives = attempts.filter((attempt) => attempt.channel === "driveby").length;
   return [
     texts ? touchMark("text", texts, `${texts} ${texts === 1 ? "text" : "texts"}`, textIcon()) : "",
     calls ? touchMark("phone", calls, `${calls} ${calls === 1 ? "call" : "calls"}`, phoneIcon()) : "",
     emails ? touchMark("email", emails, `${emails} ${emails === 1 ? "email" : "emails"}`, emailIcon()) : "",
+    inPerson ? touchMark("in-person", inPerson, `${inPerson} in-person ${inPerson === 1 ? "reach out" : "reach outs"}`, inPersonIcon()) : "",
     drives ? touchMark("drive", drives, drives === 1 ? "Drove by" : `${drives} drive-bys`, drivebyIcon()) : "",
   ].join("");
 }
@@ -4817,6 +4819,10 @@ function touchMark(kind, count, label, icon) {
 
 function textIcon() {
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14v9H8.5L5 18.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+}
+
+function inPersonIcon() {
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.4" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.4 18.6c.7-3 2.5-4.5 4.6-4.5s3.9 1.5 4.6 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 }
 
 function phoneIcon() {
